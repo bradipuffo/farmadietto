@@ -1,0 +1,11 @@
+# Dati personali: non devono mai finire online
+dati-privati/
+*.docx
+*.doc
+*.pdf
+farmadietto-*.txt
+farmadietto-*.json
+*backup*
+# File tecnici locali
+node_modules/
+test-results/

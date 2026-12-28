@@ -1,0 +1,9 @@
+{
+  "name": "farmadietto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "versione": "node strumenti/versione.mjs",
+    "test": "node strumenti/versione.mjs --controlla && node --test test/regole.test.mjs test/app.test.mjs"
+  }
+}
