@@ -241,7 +241,11 @@ test('soglia, stampa e larghezza dello schermo', async () => {
   await p.evaluate(() => { window.print = () => { window.stampato = 1; }; });
   await b(p, 'Stampa l\'elenco').click();
   assert.equal(await p.evaluate(() => window.stampato), 1);
-  assert.equal(await p.locator('#stampa article').count(), 2);
+  const attese = (await dati(p)).voci;
+  assert.equal(await p.locator('#stampa tbody tr').count(), attese.length);
+  assert.equal(await p.locator('#stampa thead').first().locator('th').count(), 7);
+  const carta = (await p.locator('#stampa').textContent()).replace(/\s+/g, ' ');
+  for (const v of attese) for (const k of ['nome', 'uso', 'perChi', 'quanto', 'quando', 'come', 'note', 'motivo']) assert.ok(carta.includes((v[k] ?? '').replace(/\s+/g, ' ').trim()), `manca ${k} di ${v.nome}`);
   pulito(p);
 });
 

@@ -411,14 +411,28 @@ async function cambiaModalita(m) {
   await A.scriviImpostazione('modalita', m);
   await aggiorna();
 }
+/** Printed list: one table per type, same columns as a hand-made sheet. */
+const COLONNE = ['Nome', 'Per che cosa', 'Per chi', 'Quanto', 'Quando', 'Come prenderlo', 'Scadenza + note'];
+function confezioneStampata(c) {
+  const s = R.statoConfezione(c, soglia());
+  const data = s.data ? (s.perApertura ? `da usare entro il ${R.itData(s.data)}` : itScad(c.scadenza)) : '';
+  return h('p', {}, [data, c.etichetta, c.quantita].filter(Boolean).join(' · '), data || c.etichetta || c.quantita ? ' ' : '', s.stato !== 'valido' && h('b', {}, R.STATI[s.stato]));
+}
+function tabellaStampata(titolo, elenco) {
+  const testo = (x) => h('td', { class: 'righe' }, x);
+  return elenco.length > 0 && [h('h2', {}, titolo), h('table', {},
+    h('thead', {}, h('tr', {}, COLONNE.map((c) => h('th', { scope: 'col' }, c)))),
+    h('tbody', {}, elenco.map((v) => h('tr', {},
+      h('th', { scope: 'row' }, v.nome, v.forma && v.forma !== 'altro' && h('small', {}, v.forma)),
+      [v.uso, v.perChi, v.quanto, v.quando, v.come].map(testo),
+      h('td', {}, v.confezioni.length ? v.confezioni.map(confezioneStampata) : h('p', {}, h('b', {}, R.STATI.noncasa)),
+        v.note && h('p', { class: 'righe' }, v.note),
+        v.daVerificare && h('p', {}, h('b', {}, v.motivo ? 'Da verificare: ' : 'Da verificare'), v.motivo))))))];
+}
 function stampa() {
   const r = R.filtra(voci, {}, soglia());
-  const riga = (n, x) => x && h('p', { class: 'righe' }, h('b', {}, `${n}: `), x);
-  $('#stampa').replaceChildren(h('h1', {}, 'FARMAdietto'), h('p', {}, `Elenco stampato il ${R.itData(R.oggi())} · ${plurale(r.length, 'voce', 'voci')}. ${VERIFICA}`), ...r.map((v) => h('article', {}, h('h2', {}, v.nome),
-    h('p', {}, [maiuscola(v.tipo), v.forma, ...v.categorie].filter(Boolean).join(' · ')),
-    riga('Per che cosa', v.uso), riga('Per chi', v.perChi), riga('Quanto', v.quanto), riga('Quando', v.quando), riga('Come prenderlo', v.come), riga('Note', v.note),
-    v.confezioni.length ? v.confezioni.map((c) => { const s = R.statoConfezione(c, soglia()); return h('p', {}, h('b', {}, R.STATI[s.stato]), ' ', [c.etichetta, s.data ? (s.perApertura ? `da usare entro il ${R.itData(s.data)}` : itScad(c.scadenza)) : '', c.quantita].filter(Boolean).join(' · ')); }) : h('p', {}, h('b', {}, R.STATI.noncasa)),
-    v.daVerificare && riga('Da verificare', v.motivo || 'sì'))));
+  $('#stampa').replaceChildren(h('h1', {}, 'FARMAdietto'), h('p', {}, `Elenco stampato il ${R.itData(R.oggi())} · ${plurale(r.length, 'voce', 'voci')}. ${VERIFICA}`),
+    ...[tabellaStampata('Farmaci', r.filter((v) => v.tipo !== 'integratore')), tabellaStampata('Integratori', r.filter((v) => v.tipo === 'integratore'))].flat().filter(Boolean));
   window.print();
 }
 function impostazioni() {
@@ -437,7 +451,7 @@ function impostazioni() {
       if (!/^\d{1,3}$/.test(s.value.trim())) throw errore('Scrivi un numero di giorni da 0 a 999.', s);
       await A.scriviImpostazione('soglia', +s.value); await aggiorna(); avviso('Soglia salvata');
     })))),
-    blocco('Stampa o PDF', h('p', {}, 'Per il PDF scegli "Salva come PDF" tra le stampanti.'), tasto('Stampa l\'elenco', stampa, 'largo')),
+    blocco('Stampa o PDF', h('p', {}, 'Una tabella su fogli A4 orizzontali. Per il PDF scegli "Salva come PDF" tra le stampanti.'), tasto('Stampa l\'elenco', stampa, 'largo')),
     istruzioni(false), persistente,
     h('p', { class: 'tenue' }, navigator.serviceWorker?.controller ? '✓ Pronta per l\'uso senza connessione.' : 'Uso senza connessione non ancora pronto: chiudi e riapri l\'app con internet attivo.'),
     h('p', { class: 'tenue' }, VERIFICA)];

@@ -1,6 +1,6 @@
 // Offline cache. It never touches IndexedDB, where the user's data lives.
 // VERSIONE and FILE are written by strumenti/versione.mjs: do not edit by hand.
-const VERSIONE = '2337769858';
+const VERSIONE = '841b4262eb';
 const FILE = ["./","icone/icona-180.png","icone/icona-192.png","icone/icona-512.png","icone/icona-piena-512.png","js/app.js","js/archivio.js","js/foto.js","js/regole.js","manifest.webmanifest","stile.css"];
 const PREFISSO = 'farmadietto-';
 const CACHE = PREFISSO + VERSIONE;
